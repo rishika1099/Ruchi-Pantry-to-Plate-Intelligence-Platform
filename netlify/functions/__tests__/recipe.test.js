@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { handler } from './recipe.js'
+import { handler } from '../recipe.js'
 
 const KEY = 'OPENAI_API_KEY'
 
