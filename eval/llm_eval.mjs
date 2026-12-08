@@ -3,19 +3,26 @@
 //
 // Sends a battery of prompts to the deployed serverless endpoint and scores the
 // model output on: JSON validity, schema completeness + types, enum adherence,
-// the project's no-em-dash style rule, macro/calorie physical plausibility, and
-// latency. Prints an aggregate report.
+// the project's no-em-dash style rule, macro/calorie physical plausibility,
+// pantry list size, weekly meal-plan shape and calorie targeting, and latency.
+// Prints an aggregate report.
+//
+// Note: the function scrubs em and en dashes from model output before
+// returning it, so the dash check measures what users see, not raw model text.
 //
 // Usage:
 //   node eval/llm_eval.mjs                         # hits production
 //   ENDPOINT=http://localhost:8888/.netlify/functions/recipe node eval/llm_eval.mjs
+//   GOOGLE_SERVICE_ACCOUNT_JSON="$(cat key.json)" LOCAL=1 node eval/llm_eval.mjs   # Gemini, in-process
+//   OPENAI_API_KEY=sk-... LOCAL=1 node eval/llm_eval.mjs                           # OpenAI, in-process
 
 const ENDPOINT =
   process.env.ENDPOINT || 'https://ruchi-app.netlify.app/.netlify/functions/recipe'
 
 // LOCAL=1 invokes the real serverless handler in-process (same production code
-// path) against live OpenAI, using OPENAI_API_KEY from the environment. This
-// lets the eval run without a deployed endpoint.
+// path) against the live model, using GOOGLE_SERVICE_ACCOUNT_JSON (Gemini on
+// Vertex) or OPENAI_API_KEY from the environment. This lets the eval run
+// without a deployed endpoint.
 const LOCAL = process.env.LOCAL === '1'
 let handler = null
 if (LOCAL) {
@@ -39,6 +46,12 @@ const PANTRY_CASES = [
   ['pasta', 'tomatoes', 'basil', 'parmesan'],
   ['chickpeas', 'cumin', 'onion', 'tomatoes', 'spinach'],
 ]
+
+const MEALPLAN_CASES = [
+  { ingredients: ['rice', 'lentils', 'chicken', 'spinach'], goal: { calories: 1840, protein: 120, carbs: 220, fat: 65 }, prefs: 'Balanced' },
+  { ingredients: ['oats', 'tofu', 'chickpeas', 'broccoli'], goal: { calories: 2200, protein: 140, carbs: 250, fat: 70 }, prefs: 'Vegetarian' },
+]
+const SLOTS = ['Breakfast', 'Lunch', 'Dinner']
 
 const DIFFICULTY = new Set(['Easy', 'Medium', 'Hard'])
 const REQUIRED = {
@@ -65,7 +78,7 @@ function validateRecipe(r) {
 
   // No em dashes anywhere in the text fields (project style rule).
   const text = JSON.stringify(r)
-  const emDash = text.includes('—')
+  const emDash = /[\u2013\u2014]/.test(text)
   if (emDash) issues.push('em-dash')
 
   // Macro/calorie physical plausibility: 4/4/9 kcal per gram.
@@ -105,7 +118,10 @@ async function call(payload) {
 }
 
 async function run() {
-  console.log(`Endpoint: ${ENDPOINT}\n`)
+  const provider = process.env.GOOGLE_SERVICE_ACCOUNT_JSON
+    ? `Gemini (${process.env.GEMINI_MODEL || 'gemini-3-flash-preview'})`
+    : process.env.OPENAI_API_KEY ? 'OpenAI (gpt-4o-mini)' : 'none'
+  console.log(LOCAL ? `Mode: LOCAL handler, provider ${provider}\n` : `Endpoint: ${ENDPOINT}\n`)
   const recipes = []
   const latencies = []
   let jsonValid = 0, schemaValid = 0, enumValid = 0, emDashHits = 0
@@ -161,24 +177,50 @@ async function run() {
     console.log(`  [pantry] ok ${r.ms}ms ${list.length} recipes [${ingredients.join(',')}]`)
   }
 
+  // ---- meal plan mode ----
+  let planShapeOk = 0
+  const dayErrs = []
+  for (const c of MEALPLAN_CASES) {
+    total++
+    const r = await call({ mode: 'mealplan', ...c })
+    latencies.push(r.ms)
+    const days = r.json?.days
+    if (r.status !== 200 || !Array.isArray(days)) {
+      failed++
+      console.log(`  [mealplan] FAIL (${r.status}) ${c.prefs}`)
+      continue
+    }
+    jsonValid++
+    const shape = days.length === 7 && days.every(d =>
+      Array.isArray(d.meals) && d.meals.length === 3 && SLOTS.every(s => d.meals.some(m => m.slot === s)))
+    if (shape) planShapeOk++
+    for (const d of days) {
+      const kcal = (d.meals || []).reduce((a, m) => a + (Number(m.calories) || 0), 0)
+      dayErrs.push(Math.abs(kcal - c.goal.calories) / c.goal.calories)
+      if (/[\u2013\u2014]/.test(JSON.stringify(d))) emDashHits++
+    }
+    console.log(`  [mealplan] ok ${r.ms}ms ${days.length} days, shape ${shape ? '✓' : 'off'} (${c.prefs}, ${c.goal.calories} kcal)`)
+  }
+
   const within15 = macroErrs.filter(e => e <= 0.15).length
   const meanErr = macroErrs.length ? macroErrs.reduce((a, b) => a + b, 0) / macroErrs.length : 0
   const totalScored = recipes.length
 
-  console.log('\n================ LLM EVALUATION REPORT ================')
+  console.log('\nLLM EVALUATION REPORT')
   console.log(`Requests:                 ${total}  (failed: ${failed})`)
   console.log(`Recipes scored:           ${totalScored}`)
   console.log(`Request success rate:     ${pct(total - failed, total)}`)
   console.log(`JSON valid (parsable):    ${pct(jsonValid, total)}`)
   console.log(`Schema complete + typed:  ${pct(schemaValid, totalScored)}`)
   console.log(`Difficulty enum valid:    ${pct(enumValid, totalScored)}`)
-  console.log(`Em-dash style violations: ${emDashHits} (${pct(emDashHits, totalScored)})`)
+  console.log(`Dash style violations:    ${emDashHits} (${pct(emDashHits, totalScored)})`)
   console.log(`Macro→calorie |err| mean: ${(meanErr * 100).toFixed(1)}%`)
   console.log(`Macro within 15% of kcal: ${pct(within15, macroErrs.length)}`)
   console.log(`Pantry count 3-4 OK:      ${pct(pantryCountOk, PANTRY_CASES.length)}`)
   console.log(`Pantry matched<=have OK:  ${pct(matchedOk, PANTRY_CASES.length)}`)
+  console.log(`Meal plan 7x3 shape OK:   ${pct(planShapeOk, MEALPLAN_CASES.length)}`)
+  console.log(`Plan day kcal |err| mean: ${dayErrs.length ? (dayErrs.reduce((a, b) => a + b, 0) / dayErrs.length * 100).toFixed(1) : 'n/a'}%  (within 10%: ${pct(dayErrs.filter(e => e <= 0.10).length, dayErrs.length)})`)
   console.log(`Latency mean/p50/p95:     ${Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length)}ms / ${quantile(latencies, 0.5)}ms / ${quantile(latencies, 0.95)}ms`)
-  console.log('=======================================================')
 }
 
 run().catch(e => { console.error(e); process.exit(1) })
