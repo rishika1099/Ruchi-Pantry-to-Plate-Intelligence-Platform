@@ -29,7 +29,7 @@ food-themed experience.
 - [Local development](#local-development)
 - [Environment variables](#environment-variables)
   - [Enabling accounts and sync](#enabling-accounts-and-sync-supabase)
-  - [Enabling live AI](#enabling-live-ai-openai)
+  - [Enabling live AI](#enabling-live-ai-gemini-on-vertex-ai)
 - [Database setup](#database-setup)
 - [Deployment](#deployment)
 - [Security model](#security-model)
@@ -43,14 +43,20 @@ food-themed experience.
 |--------|--------------|
 | **Dashboard** | Daily calorie hero, animated macro rings, quick actions, suggested recipes |
 | **Discover** | Paste any cooking-video link (TikTok, Reels, YouTube), get a structured recipe back |
-| **Pantry** | Add what you have, then "What can I cook?" surfaces ranked recipe matches |
+| **Pantry** | Add what you have, then "What can I cook?" surfaces 3 to 4 ranked recipe matches |
+| **Meal Plan** | A 7 day breakfast, lunch and dinner plan built from your pantry and daily targets |
+| **Shopping** | A checklist fed by recipes and meal plans, with copy, share, `.txt` download and grocery-app search links |
 | **Cookbook** | Your saved recipes with search and cuisine filters |
 | **Health** | Editable calorie/macro goals plus a running log of today's meals |
 
 Guests can browse and generate freely. Saving (recipes, meal logs, pantry edits, health
-goals) requires an account, at which point data syncs to the cloud across devices. AI
-extraction is powered by a Netlify serverless function that calls OpenAI server-side, with a
-graceful local fallback so the app always works even without an API key.
+goals, meal plans, shopping lists) requires an account, at which point data syncs to the cloud
+across devices. AI generation is powered by a Netlify serverless function that calls Gemini on
+Google Cloud Vertex AI server-side (OpenAI is supported as a fallback provider), with a graceful
+local fallback so the app always works even without any key.
+
+Discover does not download or watch the video: the model sees the link text and your note about
+the dish. Grocery links open a search on the store's site; Ruchi does not place orders.
 
 ## Tech stack
 
@@ -58,7 +64,8 @@ graceful local fallback so the app always works even without an API key.
 - **React Router 7**: nested routes for the landing page (`/`) and app shell (`/app/*`)
 - **Framer Motion 12**: physics-based animations, scroll reveals, and the interactive background
 - **Supabase**: email/password auth plus a Postgres row per user (with row-level security)
-- **Netlify Functions**: serverless `recipe` endpoint wrapping the OpenAI API
+- **Netlify Functions**: serverless `recipe` endpoint wrapping Gemini on Vertex AI (or OpenAI)
+- **Google Cloud Vertex AI**: `gemini-3-flash-preview`, called with a service account
 - **Netlify**: hosting, CI build, and functions
 - **lucide-react**: icon set
 
@@ -76,6 +83,8 @@ graceful local fallback so the app always works even without an API key.
                         │        ├─ Dashboard                       │
                         │        ├─ Discover                        │
                         │        ├─ Pantry                          │
+                        │        ├─ Meal Plan                       │
+                        │        ├─ Shopping                        │
                         │        ├─ Cookbook                        │
                         │        └─ Health                          │
                         │                                           │
@@ -91,23 +100,26 @@ graceful local fallback so the app always works even without an API key.
               │  Netlify Function       │   │  Supabase                 │
               │  /.netlify/functions/   │   │   • Auth (JWT)            │
               │  recipe                 │   │   • profiles table        │
-              │   └─ OpenAI gpt-4o-mini │   │     (jsonb + RLS)         │
+              │   └─ Gemini (Vertex AI) │   │     (jsonb + RLS)         │
+              │      or gpt-4o-mini     │   │                           │
               └────────────────────────┘   └───────────────────────────┘
 ```
 
 The client is the centre of gravity. Both backends are optional: if Supabase keys are
-absent the app runs in guest mode (localStorage only), and if the OpenAI key is absent the
+absent the app runs in guest mode (localStorage only), and if no model credentials are set the
 function returns 502 so the client falls back to a built-in recipe generator. The app is
 always usable.
 
 ### Routing
 
-Defined in `src/main.jsx` with `BrowserRouter`:
+Defined in `src/main.jsx` (top level) and `src/app/AppRoot.jsx` (the lazily-loaded `/app/*`
+routes) with `BrowserRouter`:
 
 - `/` → `Landing` (standalone marketing page)
 - `/app` → `AppShell` (persistent sidebar + animated `<Outlet />`)
   - index → `Dashboard`
-  - `discover`, `pantry`, `cookbook`, `health` → their screens
+  - `discover`, `pantry`, `mealplan`, `shopping`, `cookbook`, `health` → their screens
+  - everything except `discover` is wrapped in `RequireAuth` when Supabase is configured
 - `*` → redirect to `/`
 
 `netlify.toml` adds an SPA redirect (`/* → /index.html` 200) so client-side routes resolve
@@ -127,7 +139,8 @@ State flow:
    guest cache and the offline fallback.
 3. **Signed-in users**: state additionally syncs to Supabase (see below).
 
-Only a whitelist of keys (`cookbook`, `pantry`, `goal`, `log`, `profile`) is synced; derived
+Only a whitelist of keys (`cookbook`, `pantry`, `goal`, `log`, `profile`, `mealplan`,
+`shopping`) is synced; derived
 values like today's totals are computed on read.
 
 ### Authentication and data sync
@@ -162,7 +175,8 @@ const guard = () => {
 ```
 
 Every mutating action (`saveRecipe`, `removeRecipe`, `addPantry`, `removePantry`,
-`logMeal`, `removeLog`, `setGoal`, `setProfile`) calls `guard()` first and returns a boolean.
+`logMeal`, `removeLog`, `setGoal`, `setProfile`, `setMealPlan`, `clearMealPlan`, and the
+shopping actions) calls `guard()` first and returns a boolean.
 When a guest triggers one, the global `AuthModal` opens instead, and callers that chain UI
 side-effects (e.g. closing a modal after logging a meal) only proceed on a `true` result.
 
@@ -174,25 +188,33 @@ usable; the gate only activates in environments where signing in is actually pos
 Two layers, defined in `src/lib/ai.js` (client) and `netlify/functions/recipe.js` (server):
 
 ```
-recipeFromVideo(url, notes)        recipesFromPantry(ingredients, prefs)
-        │                                       │
-        ▼                                       ▼
-   POST /.netlify/functions/recipe  { mode: 'video' | 'pantry', ... }
+recipeFromVideo(url, notes)   recipesFromPantry(ingredients, prefs)   weeklyMealPlan(pantry, goal, prefs)
+        │                               │                                    │
+        ▼                               ▼                                    ▼
+   POST /.netlify/functions/recipe  { mode: 'video' | 'pantry' | 'mealplan', ... }
         │
         ▼
    recipe.js handler
-        ├─ reads OPENAI_API_KEY (server-only, never exposed)
-        ├─ calls gpt-4o-mini with response_format: json_object
-        ├─ strict JSON schema enforced via system prompt
-        └─ on missing key / failure → HTTP 502
+        ├─ clips inputs (notes, URL, up to 40 ingredients) and caps output tokens per mode
+        ├─ provider: Gemini on Vertex AI if GOOGLE_SERVICE_ACCOUNT_JSON is set,
+        │            else OpenAI if OPENAI_API_KEY is set, else HTTP 502 "no-key"
+        ├─ Vertex auth: RS256 JWT signed with node:crypto → OAuth access token (cached ~1 h)
+        ├─ JSON output enforced (responseMimeType / response_format) + schema in the system prompt
+        ├─ pantry: if fewer than 3 recipes come back, one follow-up call for the missing ones
+        ├─ strips em and en dashes from every string in the output
+        └─ on any failure → HTTP 502
         │
         ▼ (502 or network error)
-   client catches → local generator (localFromVideo / localFromPantry)
+   client catches → local generator (localFromVideo / localFromPantry / localMealPlan)
 ```
 
-The local generator uses keyword-to-emoji heuristics and templated steps so Discover and
-Pantry produce believable results even with no API key. System prompts explicitly forbid em
-dashes to match the project's writing style.
+The local generator uses keyword-to-emoji heuristics and templated steps so Discover, Pantry and
+Meal Plan produce believable results even with no credentials. System prompts forbid em and en
+dashes to match the project's writing style, and the server removes any that slip through.
+
+Gemini runs with `thinkingLevel: MINIMAL`, which keeps a full 7 day plan at about 13 s (one recipe
+is about 4 s), well under the function timeout. `GEMINI_MODEL`, `GEMINI_THINKING` and
+`VERTEX_LOCATION` override the defaults.
 
 ## Design system
 
@@ -217,7 +239,9 @@ App state (cached in `localStorage`, synced to `profiles.data` as JSON):
   "pantry":   [ "eggs", "rice" ],   // lowercased, deduped ingredient strings
   "goal":     { "calories": 1840, "protein": 120, "carbs": 220, "fat": 65 },
   "log":      { "2026-05-29": [ LogEntry, ... ] },  // keyed by ISO date
-  "profile":  { "name": "Rishika", "diet": "Balanced", "restrictions": [] }
+  "profile":  { "name": "Rishika", "diet": "Balanced", "restrictions": [] },
+  "mealplan": { "generatedAt": 1733650000000, "days": [ { "day": "Monday", "meals": [ PlanMeal, ... ] } ] },
+  "shopping": [ { "id": "sh-...", "name": "Basmati rice", "checked": false } ]
 }
 ```
 
@@ -230,6 +254,10 @@ App state (cached in `localStorage`, synced to `profiles.data` as JSON):
   "tags": ["High Protein", ...], "ingredients": ["..."], "steps": ["..."],
   "note": "...", "source": "Video import"
 }
+
+// PlanMeal
+{ "id": "m-...", "slot": "Breakfast", "title": "...", "emoji": "🥣", "minutes": 10,
+  "calories": 420, "macros": { ... }, "ingredients": ["..."] }
 
 // LogEntry
 { "id": "r-greek-bowl-1716998400000", "title": "...", "emoji": "🥗",
@@ -250,35 +278,45 @@ Row-level security policies restrict `select`/`insert`/`update` to `auth.uid() =
 
 ```
 src/
-  main.jsx        app entry: BrowserRouter + StoreProvider + routes
+  main.jsx        app entry: BrowserRouter, landing route, lazy /app/* route
   index.css       global tokens (colors, fonts) and resets
   landing/
-    Landing.jsx   marketing landing page (hero, features, how-it-works, integrations, CTA)
+    Landing.jsx   marketing landing page (hero, features, how-it-works, live vs. roadmap integrations, CTA)
     Landing.css   landing styles
     Background.jsx animated interactive background
     Phone.jsx     animated phone mockup
-    content.js    PILLARS, INTEGRATIONS, DAY copy
+    content.js    PILLARS, INTEGRATIONS (with live / soon status), DAY copy
   app/
+    AppRoot.jsx   lazily-loaded chunk: StoreProvider + /app routes
     AppShell.jsx  sidebar + mobile tabbar + animated Outlet + auth controls
+    RequireAuth.jsx gate for personal screens when accounts are enabled
     Dashboard.jsx daily energy, macro rings, quick actions, suggestions
     Discover.jsx  video-link to structured recipe
     Pantry.jsx    ingredient list + "what can I cook"
+    MealPlan.jsx  7 day plan grid, regenerate, send the week to the shopping list
+    Shopping.jsx  checklist, copy/share/download, grocery search links
     Cookbook.jsx  saved recipes with search/filter
     Health.jsx    editable goals + today's meal log
-    RecipeCard.jsx recipe card + detail modal
+    RecipeCard.jsx recipe card + detail modal (save, log, add ingredients to list)
     AuthModal.jsx sign in / sign up modal
     app.css       app shell + screen styles
   lib/
     store.jsx     state, actions, auth lifecycle, sync, save gate
     supabase.js   Supabase client (null when unconfigured)
     ai.js         client AI calls + local fallback generators
+    shopping.js   ingredient-name cleanup, list export, store search links
     sample.js     seed recipes, pantry, starter goals
+    __tests__/    shopping helper tests
 netlify/
   functions/
-    recipe.js     server-side OpenAI integration (video + pantry modes)
+    recipe.js     server-side AI (Gemini on Vertex AI or OpenAI; video, pantry, mealplan modes)
+    __tests__/    function tests (Netlify skips _-prefixed and nested test dirs)
+eval/
+  llm_eval.mjs    LLM output-quality harness (see results/README.md)
+results/          evaluation, test, audit and bundle evidence
 supabase/
   schema.sql      profiles table + row-level security policies
-netlify.toml      build, publish dir, functions dir, SPA redirect
+netlify.toml      build, publish dir, functions dir, SPA redirect, headers
 .env.example      documented environment variables
 ```
 
@@ -290,10 +328,12 @@ npm run dev      # http://localhost:5173
 npm run build    # production build to dist/
 npm run preview  # serve the production build locally
 npm run lint     # eslint
+npm test         # vitest (function + shopping helper tests)
 ```
 
 Without any environment variables the app runs in full guest mode (localStorage only) with
-the local AI fallback, so you can develop offline.
+the local AI fallback, so you can develop offline. To exercise the real function locally, use
+`netlify dev` (it serves `/.netlify/functions/recipe` next to Vite).
 
 ## Environment variables
 
@@ -313,16 +353,31 @@ VITE_SUPABASE_ANON_KEY=your-anon-public-key
 These are `VITE_`-prefixed, so they are baked in at build time. After adding or changing
 them on Netlify you must trigger a redeploy. Without them the app runs in guest mode.
 
-### Enabling live AI (OpenAI)
+### Enabling live AI (Gemini on Vertex AI)
 
-Server-side only, used by the Netlify function. Never expose this client-side; scope it to
+Server-side only, used by the Netlify function. Never expose it client-side; scope it to
 **Functions** in the Netlify dashboard.
 
 ```
-OPENAI_API_KEY=sk-...
+GOOGLE_SERVICE_ACCOUNT_JSON={"type":"service_account","project_id":"...",...}
 ```
 
-Without it, Discover and Pantry use the built-in demo generator.
+The value is a Google Cloud service account key (raw JSON or base64). Set it up once:
+
+1. Create a Google Cloud project, link a billing account, and enable the Vertex AI API.
+2. Create a service account with only the **Vertex AI User** role (`roles/aiplatform.user`).
+3. Create a JSON key for it, store it outside the repo, and load it into Netlify:
+   ```bash
+   netlify env:set GOOGLE_SERVICE_ACCOUNT_JSON "$(cat path/to/key.json)" --context production --scope functions
+   ```
+4. Add a budget alert on the project: the endpoint is public, so anyone can trigger model calls.
+
+Optional overrides: `GEMINI_MODEL` (default `gemini-3-flash-preview`), `GEMINI_THINKING`
+(default `MINIMAL`), `VERTEX_LOCATION` (default `global`).
+
+**Fallback provider:** if `GOOGLE_SERVICE_ACCOUNT_JSON` is not set, the function uses
+`OPENAI_API_KEY` (gpt-4o-mini) when present. With neither, Discover, Pantry and Meal Plan use the
+built-in demo generator.
 
 ## Database setup
 
@@ -349,8 +404,11 @@ fresh build to take effect.
 
 ## Security model
 
-- The OpenAI key lives only in the Netlify function environment and is never sent to the
-  browser; the client only ever talks to `/.netlify/functions/recipe`.
+- Model credentials (the Google service account key, or an OpenAI key) live only in the Netlify
+  function environment and are never sent to the browser; the client only ever talks to
+  `/.netlify/functions/recipe`. The service account can only call Vertex AI models.
+- The function endpoint is public, so it clips inputs, caps output tokens per request, and the
+  Google Cloud project carries a monthly budget alert.
 - Supabase access uses the public anon key plus row-level security, so a user can only ever
   touch their own `profiles` row. The `service_role` key is never used client-side.
 - Secrets (`.env`, `.env.*`) are gitignored; only `.env.example` is committed.

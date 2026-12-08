@@ -1,29 +1,32 @@
-Endpoint: https://ruchi-app.netlify.app/.netlify/functions/recipe
+Mode: LOCAL handler, provider Gemini (gemini-3-flash-preview)
 
-  [video] ok 4867ms ✓ "One-Pan Lemon Garlic Salmon with Asparagus"
-  [video] ok 6396ms ✓ "Classic Margherita Pizza"
-  [video] ok 4685ms ✓ "Thai Green Curry with Chicken and Basil"
-  [video] ok 6205ms ✓ "Creamy Mushroom Risotto"
-  [video] ok 4391ms ✓ "Beef Tacos with Pico de Gallo"
-  [video] ok 5045ms ✓ "Chocolate Lava Cake for Two"
-  [video] ok 3829ms ✓ "Shakshuka with Feta and Herbs"
-  [video] ok 4796ms ✓ "Butter Chicken with Naan"
-  [pantry] ok 7103ms 2 recipes [eggs,spinach,cheese,onion]
-  [pantry] ok 7602ms 3 recipes [chicken,rice,garlic,soy sauce,broccoli]
-  [pantry] ok 5150ms 2 recipes [pasta,tomatoes,basil,parmesan]
-  [pantry] ok 10590ms 3 recipes [chickpeas,cumin,onion,tomatoes,spinach]
+  [video] ok 4148ms ✓ "One-Pan Lemon Garlic Salmon with Asparagus"
+  [video] ok 3857ms ✓ "Classic Margherita Pizza"
+  [video] ok 3779ms ✓ "Thai Green Curry with Chicken and Basil"
+  [video] ok 4842ms ✓ "Creamy Mushroom Risotto"
+  [video] ok 3710ms ✓ "Classic Beef Tacos with Fresh Pico de Gallo"
+  [video] ok 4207ms ✓ "Molten Chocolate Lava Cake for Two"
+  [video] ok 3808ms ✓ "Classic Shakshuka with Feta and Herbs"
+  [video] ok 3654ms ✓ "Classic Butter Chicken with Garlic Naan"
+  [pantry] ok 7685ms 4 recipes [eggs,spinach,cheese,onion]
+  [pantry] ok 8775ms 4 recipes [chicken,rice,garlic,soy sauce,broccoli]
+  [pantry] ok 8522ms 4 recipes [pasta,tomatoes,basil,parmesan]
+  [pantry] ok 7705ms 4 recipes [chickpeas,cumin,onion,tomatoes,spinach]
+  [mealplan] ok 12943ms 7 days, shape ✓ (Balanced, 1840 kcal)
+  [mealplan] ok 13387ms 7 days, shape ✓ (Vegetarian, 2200 kcal)
 
-================ LLM EVALUATION REPORT ================
-Requests:                 12  (failed: 0)
-Recipes scored:           18
+LLM EVALUATION REPORT
+Requests:                 14  (failed: 0)
+Recipes scored:           24
 Request success rate:     100.0%
 JSON valid (parsable):    100.0%
 Schema complete + typed:  100.0%
 Difficulty enum valid:    100.0%
-Em-dash style violations: 0 (0.0%)
-Macro→calorie |err| mean: 4.3%
-Macro within 15% of kcal: 94.4%
-Pantry count 3-4 OK:      50.0%
+Dash style violations:    0 (0.0%)
+Macro→calorie |err| mean: 1.1%
+Macro within 15% of kcal: 100.0%
+Pantry count 3-4 OK:      100.0%
 Pantry matched<=have OK:  100.0%
-Latency mean/p50/p95:     5888ms / 5150ms / 10590ms
-=======================================================
+Meal plan 7x3 shape OK:   100.0%
+Plan day kcal |err| mean: 0.0%  (within 10%: 100.0%)
+Latency mean/p50/p95:     6502ms / 4842ms / 13387ms
