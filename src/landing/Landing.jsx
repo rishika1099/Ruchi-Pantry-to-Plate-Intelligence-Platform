@@ -122,7 +122,7 @@ export default function Landing() {
           initial={{ opacity: 0 }} animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 1.1 }}
         >
-          {[['3', 'Smart tools'], ['7', 'Integrations'], ['1-tap', 'Recipe import'], ['∞', 'Recipes']].map(([n, l]) => (
+          {[['3', 'Smart tools'], ['7-day', 'Meal plans'], ['1-tap', 'Shopping list'], ['∞', 'Recipes']].map(([n, l]) => (
             <div className="hstat" key={l}>
               <span className="hstat-n">{n}</span>
               <span className="hstat-l">{l}</span>
@@ -141,7 +141,7 @@ export default function Landing() {
           center
           label="Features"
           title={<>Three tools for<br /><em>intelligent eating</em></>}
-          desc="Each works on its own; together they bring AI vision, nutritional science, and personalised coaching into one seamless flow."
+          desc="Each works on its own; together they bring AI recipe writing, nutrition tracking, and weekly planning into one seamless flow."
         />
         <div className="pillars-grid">
           {PILLARS.map((p, i) => (
@@ -194,12 +194,15 @@ export default function Landing() {
         <SectionHead
           label="Integrations"
           title={<>Connected to the<br /><em>rhythms of your life</em></>}
-          desc="Ruchi does not exist in isolation. A carefully chosen set of integrations embeds it into your daily routine."
+          desc="What works in the app today, and what is on the roadmap. Anything marked Coming soon is not built yet."
         />
         <div className="eco-grid">
           {INTEGRATIONS.map((it, i) => (
-            <Reveal key={it.title} className="eco-card" i={i % 4}>
-              <span className="eco-icon">{it.icon}</span>
+            <Reveal key={it.title} className={`eco-card ${it.status}`} i={i % 4}>
+              <div className="eco-top">
+                <span className="eco-icon">{it.icon}</span>
+                <span className={`eco-badge ${it.status}`}>{it.status === 'live' ? 'Live' : 'Coming soon'}</span>
+              </div>
               <h4 className="eco-title">{it.title}</h4>
               <p className="eco-desc">{it.desc}</p>
               <span className="eco-ex">{it.ex}</span>
@@ -220,8 +223,8 @@ export default function Landing() {
           </h2>
           <p className="vision-sub">
             Ruchi is an intelligent food companion that meets you at the intersection of
-            culture, curiosity, and health. Save your first recipe, scan your pantry, and
-            track your day in minutes.
+            culture, curiosity, and health. Save your first recipe, fill your pantry, plan
+            your week, and track your day in minutes.
           </p>
           <div className="hero-cta">
             <Link to="/app" className="btn btn-primary">Launch the App →</Link>

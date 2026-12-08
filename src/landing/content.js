@@ -4,43 +4,44 @@ export const PILLARS = [
     emoji: '🎬',
     accent: 'saffron',
     title: 'Video-to-Recipe Intelligence',
-    desc: 'Point Ruchi at any cooking video: TikTok, Instagram Reels, YouTube, or your own recordings. The AI watches, understands, and generates a fully structured recipe: ingredients with quantities, step-by-step instructions, cook times, and serving suggestions. Saved to your personal cookbook with a single tap, auto-tagged by cuisine, difficulty, and dietary profile.',
-    tags: ['AI Vision', 'Video Analysis', 'Personal Cookbook', 'Auto-Tagging', 'Social Import'],
+    desc: 'Paste a link to a cooking video from TikTok, Instagram Reels, or YouTube, add a line about the dish, and Ruchi writes a fully structured recipe: ingredients with quantities, step-by-step instructions, cook time, servings, calories, and macros. Save it to your personal cookbook with a single tap, tagged by cuisine and difficulty.',
+    tags: ['AI Recipe Writing', 'Link Import', 'Personal Cookbook', 'Auto-Tagging', 'Nutrition Estimates'],
   },
   {
     n: '02',
     emoji: '🧺',
     accent: 'sage',
     title: 'Pantry-to-Plate Engine',
-    desc: 'Scan your fridge or pantry with your camera. Ruchi identifies every visible ingredient and instantly surfaces recipes you can make right now, ranked by what you already have, dietary fit, and prep time. Each result carries a full nutritional breakdown, allergen flags, calorie counts, and macros. The gap between “I have food but nothing to eat” and “dinner is ready” disappears.',
-    tags: ['Ingredient Scanner', 'Recipe Matching', 'Nutrition Data', 'Allergen Alerts', 'Macro Breakdown'],
+    desc: 'Tell Ruchi what is in your fridge and pantry, with quick-add chips for the staples. Ask “What can I cook?” and get recipes you can make right now, ranked by how much of what you already have they use. Each result carries calories and macros, and any missing ingredients go to your shopping list in one tap. The gap between “I have food but nothing to eat” and “dinner is ready” disappears.',
+    tags: ['Quick Add', 'Recipe Matching', 'Nutrition Data', 'Macro Breakdown', 'Shopping List'],
   },
   {
     n: '03',
     emoji: '❤️',
     accent: 'terra',
     title: 'Personalised Health & Diet Coach',
-    desc: 'Ruchi learns your dietary goals, health conditions, food preferences, and activity levels to become a proactive nutrition companion. It tracks calories and macros effortlessly, suggests tailored meal plans, recommends healthier swaps, and adapts in real time as your goals evolve, grounded in validated nutritional science, not generic advice.',
-    tags: ['Calorie Tracking', 'Smart Swaps', 'Personalised Plans', 'Progress Analytics', 'Adaptive Coaching'],
+    desc: 'Set your daily calorie and macro targets and Ruchi tracks every meal you log against them, with live rings for protein, carbs, and fat. The weekly meal planner builds seven days of breakfasts, lunches, and dinners aimed at those same targets, using what is already in your pantry.',
+    tags: ['Calorie Tracking', 'Macro Rings', 'Weekly Meal Plans', 'Editable Goals', 'Daily Log'],
   },
 ]
 
+// status: 'live' ships in the app today; 'soon' is on the roadmap and is
+// labelled that way on the landing page.
 export const INTEGRATIONS = [
-  { icon: '🛒', title: 'Grocery Delivery', desc: 'Missing an ingredient for tonight? Ruchi auto-fills a cart with exactly what the recipe needs and orders through your preferred partner in one tap.', ex: 'Instacart · Amazon Fresh · DoorDash · Shipt' },
-  { icon: '⌚', title: 'Wearables & Fitness', desc: 'Activity data syncs in real time to recalibrate calorie targets, macro splits, and meal suggestions. A 10km run reshapes dinner automatically.', ex: 'Apple Health · Fitbit · Garmin · Whoop · Google Fit' },
-  { icon: '🤖', title: 'AI Meal Planning', desc: 'Weekly plans auto-generated from pantry inventory, goals, preferences, calendar, and budget, refreshed every Sunday night, hands-free.', ex: 'GPT-4o Vision · Vision Transformers · Custom LLM Pipeline' },
-  { icon: '👥', title: 'Social & Community', desc: 'Share recipes, cookbooks, and milestones with friends. Challenge groups, leaderboards, and collaborative planning make eating well social.', ex: 'Friends Feed · Cookbook Sharing · Challenges · Leaderboards' },
-  { icon: '📱', title: 'Social Video Import', desc: 'One-tap import of cooking videos from social platforms, with no copy-pasting links. Ruchi reads the native share sheet on iOS and Android.', ex: 'TikTok · Instagram · YouTube · Pinterest · Facebook' },
-  { icon: '📅', title: 'Calendar & Scheduling', desc: 'Plans map against your calendar. A packed Tuesday surfaces 15-minute recipes; a free Sunday suggests something ambitious.', ex: 'Google Calendar · Apple Calendar · Outlook' },
-  { icon: '🏥', title: 'Health Records', desc: 'An optional, privacy-first integration aligns nutrition guidance with medical conditions, prescribed restrictions, or blood-work-informed targets.', ex: 'Apple Health Records · MyFitnessPal · HealthKit' },
+  { status: 'live', icon: '🤖', title: 'AI Meal Planning', desc: 'A full seven day plan built from your pantry, calorie and macro targets, and diet preferences. Regenerate any time, and send the whole week to your shopping list in one tap.', ex: 'Gemini on Google Cloud Vertex AI' },
+  { status: 'live', icon: '🛒', title: 'Shopping List', desc: 'Recipes and meal plans fill a shopping list you can tick off, copy, share, or download. Each item opens a search on your preferred grocery app. Ruchi does not place orders.', ex: 'Blinkit · Zepto · BigBasket · Instacart' },
+  { status: 'live', icon: '🔄', title: 'Accounts & Sync', desc: 'Sign in once and your cookbook, pantry, goals, meal log, plan, and list follow you across devices, protected by row-level security.', ex: 'Supabase Auth · Postgres' },
+  { status: 'soon', icon: '⌚', title: 'Wearables & Fitness', desc: 'Activity data to recalibrate calorie targets and meal suggestions, so a long run reshapes dinner.', ex: 'Planned: Fitbit · Whoop' },
+  { status: 'soon', icon: '👥', title: 'Social & Community', desc: 'Share recipes, cookbooks, and milestones with friends, with challenge groups and leaderboards.', ex: 'Planned: Friends · Cookbook sharing · Challenges' },
+  { status: 'soon', icon: '📱', title: 'Share-Sheet Import', desc: 'Send a cooking video straight from a social app to Ruchi. Needs a native mobile app; for now, paste the link into Discover.', ex: 'Planned: iOS and Android share sheet' },
 ]
 
 export const DAY = [
   { time: '07:30', label: 'Morning', text: 'Open Ruchi to a personalised breakfast suggestion based on what’s in the fridge and today’s calorie target. One-tap log after eating.' },
-  { time: '12:00', label: 'Lunchtime', text: 'A cooking reel scrolls by on Instagram. Tap “Extract Recipe” and Ruchi captures every step, saves it, and adds the two missing ingredients to your grocery list.' },
-  { time: '14:00', label: 'Afternoon', text: 'Instacart delivers the two flagged ingredients. Ruchi confirms the pantry is now complete for tonight’s dinner.' },
+  { time: '12:00', label: 'Lunchtime', text: 'A cooking reel catches your eye. Paste the link into Discover, and Ruchi writes up the recipe, saves it, and puts the missing ingredients on your shopping list.' },
+  { time: '17:30', label: 'Errands', text: 'On the way home, open the shopping list, tap an item to search for it on your grocery app, and tick it off as it goes in the basket.' },
   { time: '18:30', label: 'Dinner', text: 'Follow the guided recipe with step-by-step instructions. Log the meal. Your daily nutrition summary updates instantly.' },
-  { time: '21:00', label: 'Evening', text: 'Review progress toward weekly goals. Ruchi auto-generates tomorrow’s plan, adjusting for the 3km walk synced from Apple Health.' },
+  { time: '21:00', label: 'Evening', text: 'Review today’s totals against your goals, and check what the weekly plan has lined up for tomorrow.' },
 ]
 
 export const STATS = [
@@ -60,9 +61,9 @@ export const TECH = [
 ]
 
 export const PHASES = [
-  { phase: 'Phase 1', months: 'Months 1 – 3', title: 'Foundation & MVP', items: ['Video-to-recipe core engine', 'Camera-based pantry scanner', 'Basic calorie & macro tracking', 'Personal cookbook & saved recipes', 'Manual grocery list generation', 'Private beta with 500 users'] },
-  { phase: 'Phase 2', months: 'Months 4 – 6', title: 'Intelligence Layer', items: ['AI weekly meal-plan generation', 'Wearables & Apple Health sync', 'Grocery delivery (Instacart)', 'Social video import', 'Advanced dietary recommendations', 'App Store & Google Play launch'] },
-  { phase: 'Phase 3', months: 'Months 7 – 12', title: 'Community & Scale', items: ['Social feed, friends & challenges', 'Cookbook sharing & discovery', 'Calendar meal scheduling', 'Premium subscription tier', 'Brand partnerships', 'Target: 100,000+ active users'] },
+  { phase: 'Phase 1', months: 'Months 1 to 3', title: 'Foundation & MVP', items: ['Video-to-recipe core engine', 'Camera-based pantry scanner', 'Basic calorie & macro tracking', 'Personal cookbook & saved recipes', 'Manual grocery list generation', 'Private beta with 500 users'] },
+  { phase: 'Phase 2', months: 'Months 4 to 6', title: 'Intelligence Layer', items: ['AI weekly meal-plan generation', 'Wearables & Apple Health sync', 'Grocery delivery (Instacart)', 'Social video import', 'Advanced dietary recommendations', 'App Store & Google Play launch'] },
+  { phase: 'Phase 3', months: 'Months 7 to 12', title: 'Community & Scale', items: ['Social feed, friends & challenges', 'Cookbook sharing & discovery', 'Calendar meal scheduling', 'Premium subscription tier', 'Brand partnerships', 'Target: 100,000+ active users'] },
 ]
 
 export const MONEY = [
