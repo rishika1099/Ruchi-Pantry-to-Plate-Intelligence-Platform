@@ -4,11 +4,14 @@ import { useStore } from '../lib/store.jsx'
 import AuthModal from './AuthModal.jsx'
 import './app.css'
 
+// `short` is the label in the mobile tab bar, where seven items share the width.
 const NAV = [
-  { to: '/app', end: true, icon: '🏠', label: 'Dashboard' },
+  { to: '/app', end: true, icon: '🏠', label: 'Dashboard', short: 'Home' },
   { to: '/app/discover', icon: '🎬', label: 'Discover' },
   { to: '/app/pantry', icon: '🧺', label: 'Pantry' },
-  { to: '/app/cookbook', icon: '📖', label: 'Cookbook' },
+  { to: '/app/mealplan', icon: '🗓', label: 'Meal Plan', short: 'Plan' },
+  { to: '/app/shopping', icon: '🛒', label: 'Shopping', short: 'Shop' },
+  { to: '/app/cookbook', icon: '📖', label: 'Cookbook', short: 'Recipes' },
   { to: '/app/health', icon: '❤️', label: 'Health' },
 ]
 
@@ -63,7 +66,7 @@ export default function AppShell() {
         {NAV.map(n => (
           <NavLink key={n.to} to={n.to} end={n.end}
             className={({ isActive }) => isActive ? 'tab active' : 'tab'}>
-            <span>{n.icon}</span><i>{n.label}</i>
+            <span>{n.icon}</span><i>{n.short || n.label}</i>
           </NavLink>
         ))}
       </nav>

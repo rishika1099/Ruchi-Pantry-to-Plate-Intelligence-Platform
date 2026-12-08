@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../lib/store.jsx'
+import { itemsFromIngredients } from '../lib/shopping.js'
 
 export function RecipeCard({ recipe, onOpen, index = 0 }) {
   const { hasRecipe, saveRecipe, removeRecipe } = useStore()
@@ -41,7 +43,18 @@ export function RecipeCard({ recipe, onOpen, index = 0 }) {
 }
 
 export function RecipeModal({ recipe, onClose }) {
-  const { hasRecipe, saveRecipe, removeRecipe, logMeal } = useStore()
+  const { state, hasRecipe, saveRecipe, removeRecipe, logMeal, addManyShopping } = useStore()
+  const [shopped, setShopped] = useState(null) // { id, count } for the recipe last sent to the list
+
+  function addToList() {
+    const items = itemsFromIngredients(recipe.ingredients || [], state.pantry)
+    const before = new Set((state.shopping || []).map(i => i.name.toLowerCase()))
+    if (addManyShopping(items)) {
+      setShopped({ id: recipe.id, count: items.filter(i => !before.has(i.toLowerCase())).length })
+    }
+  }
+  const shopCount = shopped && recipe && shopped.id === recipe.id ? shopped.count : null
+
   return (
     <AnimatePresence>
       {recipe && (
@@ -94,6 +107,11 @@ export function RecipeModal({ recipe, onClose }) {
               {hasRecipe(recipe.id)
                 ? <button className="btn-soft" onClick={() => removeRecipe(recipe.id)}>★ Saved · Remove</button>
                 : <button className="btn-soft" onClick={() => saveRecipe(recipe)}>☆ Save to Cookbook</button>}
+              <button className="btn-soft" onClick={addToList}>
+                {shopCount === null
+                  ? '🛒 Add ingredients to list'
+                  : shopCount === 0 ? '✓ Nothing new to add' : `✓ ${shopCount} added to list`}
+              </button>
               <button className="btn-fill" onClick={() => { if (logMeal(recipe)) onClose() }}>+ Log this meal</button>
             </div>
             {recipe.source && <div className="modal-source">Source: {recipe.source}</div>}

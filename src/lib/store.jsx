@@ -12,10 +12,12 @@ const initial = () => ({
   goal: STARTER_GOAL,
   log: {}, // { 'YYYY-MM-DD': [ {id, title, calories, macros, emoji} ] }
   profile: { name: 'Guest', diet: 'Balanced', restrictions: [] },
+  mealplan: null, // { generatedAt, days: [ { day, meals: [...] } ] }
+  shopping: [], // [ { id, name, checked } ]
 })
 
 // Only these keys are synced to the cloud; everything else is derived.
-const SYNC_KEYS = ['cookbook', 'pantry', 'goal', 'log', 'profile']
+const SYNC_KEYS = ['cookbook', 'pantry', 'goal', 'log', 'profile', 'mealplan', 'shopping']
 
 function pickSynced(state) {
   const out = {}
@@ -245,6 +247,62 @@ export function StoreProvider({ children }) {
       setState(s => ({ ...s, profile: { ...s.profile, ...profile } }))
       return true
     },
+
+    // meal plan
+    setMealPlan(days) {
+      if (!guard()) return false
+      setState(s => ({ ...s, mealplan: { generatedAt: Date.now(), days } }))
+      return true
+    },
+    clearMealPlan() {
+      if (!guard()) return false
+      setState(s => ({ ...s, mealplan: null }))
+      return true
+    },
+
+    // shopping list
+    addShopping(name) {
+      if (!guard()) return false
+      const v = (name || '').trim()
+      if (!v) return false
+      setState(s => {
+        const exists = s.shopping.some(i => i.name.toLowerCase() === v.toLowerCase())
+        if (exists) return s
+        return { ...s, shopping: [...s.shopping, { id: 'sh-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), name: v, checked: false }] }
+      })
+      return true
+    },
+    addManyShopping(names = []) {
+      if (!guard()) return false
+      setState(s => {
+        const have = new Set(s.shopping.map(i => i.name.toLowerCase()))
+        const additions = []
+        for (const raw of names) {
+          const v = (raw || '').trim()
+          if (!v || have.has(v.toLowerCase())) continue
+          have.add(v.toLowerCase())
+          additions.push({ id: 'sh-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), name: v, checked: false })
+        }
+        return additions.length ? { ...s, shopping: [...s.shopping, ...additions] } : s
+      })
+      return true
+    },
+    toggleShopping(id) {
+      if (!guard()) return false
+      setState(s => ({ ...s, shopping: s.shopping.map(i => i.id === id ? { ...i, checked: !i.checked } : i) }))
+      return true
+    },
+    removeShopping(id) {
+      if (!guard()) return false
+      setState(s => ({ ...s, shopping: s.shopping.filter(i => i.id !== id) }))
+      return true
+    },
+    clearShopping(onlyChecked = false) {
+      if (!guard()) return false
+      setState(s => ({ ...s, shopping: onlyChecked ? s.shopping.filter(i => !i.checked) : [] }))
+      return true
+    },
+
     todayLog() {
       return state.log[todayKey()] || []
     },

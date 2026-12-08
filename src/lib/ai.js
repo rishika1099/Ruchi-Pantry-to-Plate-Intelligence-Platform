@@ -106,6 +106,40 @@ function localFromPantry(ingredients) {
   }))
 }
 
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+const SLOTS = [
+  { slot: 'Breakfast', emoji: '🍳', minutes: 12, calories: 360, macros: { protein: 22, carbs: 34, fat: 14 } },
+  { slot: 'Lunch', emoji: '🥗', minutes: 20, calories: 540, macros: { protein: 34, carbs: 52, fat: 20 } },
+  { slot: 'Dinner', emoji: '🍲', minutes: 30, calories: 620, macros: { protein: 38, carbs: 58, fat: 22 } },
+]
+
+// Local fallback: a sensible rotating plan from the pantry so the feature is
+// usable without an API key.
+function localMealPlan(ingredients = [], goal = {}) {
+  // Scale the template meals so each day lands on the user's calorie target.
+  const templateDay = SLOTS.reduce((a, s) => a + s.calories, 0)
+  const k = goal.calories > 0 ? goal.calories / templateDay : 1
+  const scale = n => Math.round(n * k)
+  const base = ingredients.length ? ingredients : ['eggs', 'rice', 'vegetables', 'chicken']
+  const titles = {
+    Breakfast: ['Veggie Scramble', 'Overnight Oats', 'Avocado Toast', 'Greek Yogurt Bowl', 'Banana Pancakes', 'Spinach Omelette', 'Berry Smoothie'],
+    Lunch: ['Grain Power Bowl', 'Pantry Stir Fry', 'Hearty Soup', 'Wrap & Salad', 'Rice & Beans', 'Pasta Primavera', 'Buddha Bowl'],
+    Dinner: ['Seared Protein Plate', 'Curry & Rice', 'Roasted Veg Tray', 'Comfort Pasta', 'Tacos Night', 'Grilled Bowl', 'One Pot Stew'],
+  }
+  return DAYS.map((day, di) => ({
+    day,
+    meals: SLOTS.map(s => ({
+      slot: s.slot,
+      title: titles[s.slot][di % 7],
+      emoji: s.emoji,
+      minutes: s.minutes,
+      calories: scale(s.calories),
+      macros: { protein: scale(s.macros.protein), carbs: scale(s.macros.carbs), fat: scale(s.macros.fat) },
+      ingredients: [...new Set([...base.slice(0, 3), 'salt, pepper, oil'])],
+    })),
+  }))
+}
+
 // ---- public API -----------------------------------------------------------
 
 async function callFn(payload) {
@@ -135,4 +169,25 @@ export async function recipesFromPantry(ingredients, prefs) {
   } catch {
     return localFromPantry(ingredients)
   }
+}
+
+export async function weeklyMealPlan(ingredients, goal, prefs) {
+  let days
+  try {
+    const data = await callFn({ mode: 'mealplan', ingredients, goal, prefs })
+    days = Array.isArray(data.days) && data.days.length ? data.days : localMealPlan(ingredients, goal)
+  } catch {
+    days = localMealPlan(ingredients, goal)
+  }
+  // Normalise: ensure ids and emojis so the UI can key and render safely.
+  return days.slice(0, 7).map((d, di) => ({
+    day: d.day || DAYS[di] || `Day ${di + 1}`,
+    meals: (d.meals || []).map(m => ({
+      ...m,
+      id: uid('m'),
+      emoji: m.emoji || pickEmoji(m.title),
+      macros: m.macros || { protein: 0, carbs: 0, fat: 0 },
+      ingredients: Array.isArray(m.ingredients) ? m.ingredients : [],
+    })),
+  }))
 }
