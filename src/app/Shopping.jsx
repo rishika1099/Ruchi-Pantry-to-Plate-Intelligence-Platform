@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import { ScanBarcode } from 'lucide-react'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useStore } from '../lib/store.jsx'
@@ -63,11 +65,12 @@ export default function Shopping() {
 
   return (
     <div className="screen">
-      <header className="scr-head">
+      <header className="scr-head checker-entry">
         <div>
           <p className="scr-eyebrow">Shopping List</p>
           <h1 className="scr-title">Groceries</h1>
         </div>
+        <Link className="btn-soft" to="/app/checker"><ScanBarcode size={20} aria-hidden="true" /> Ingredient checker</Link>
       </header>
 
       <p className="scr-lede">

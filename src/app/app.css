@@ -374,3 +374,39 @@
 }
 .gate-card h2 { font-size: 1.5rem; margin-bottom: 10px; }
 .gate-card p { color: var(--muted); font-size: 0.92rem; line-height: 1.6; margin-bottom: 24px; }
+
+/* Ingredient checker */
+.checker-entry { flex-wrap: wrap; }
+.checker-entry a, .checker-warning { display: flex; align-items: center; gap: 9px; }
+.checker { max-width: 680px; }
+.checker-card { margin-bottom: 18px; padding: clamp(16px, 4vw, 28px); border: 1px solid var(--border); border-radius: 20px; background: var(--card); line-height: 1.55; overflow-wrap: anywhere; }
+.checker-card .btn-fill { width: 100%; justify-content: center; }
+.checker-card .checker-source { font-size: .84rem; color: #c5bdae; margin-top: 12px; }
+.checker-source a { color: var(--gold); text-decoration: underline; }
+.checker-card form { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+.checker-card .pantry-add { margin: 8px 0 0; }
+.checker-card input { min-width: 0; font-size: 16px; }
+.checker-card button:disabled { opacity: .55; }
+.checker-card [role=status]:not(:empty) { color: var(--gold); margin-top: 14px; }
+.checker-camera { position: relative; text-align: center; }
+.checker-camera video { display: block; width: 100%; height: 240px; object-fit: contain; background: #000; border-radius: 14px; }
+.checker-camera::after { content: ''; position: absolute; top: 120px; left: 10%; right: 10%; border-top: 2px solid var(--saffron); }
+.checker-camera p { margin: 12px auto; }
+.checker-result h2 { font: 700 1.8rem var(--serif); }
+.checker-result dl { margin: 18px 0; }
+.checker-result dl div { display: flex; justify-content: space-between; gap: 15px; padding: 12px 0; border-top: 1px solid var(--border); }
+.checker-result dd { font-weight: 700; text-align: right; color: var(--gold); max-width: 55%; }
+.checker-warning { align-items: flex-start; color: #ffd5af; background: #e26a4b14; padding: 14px; border-radius: 12px; margin-bottom: 18px; font-size: .9rem; }
+.checker-warning svg { flex-shrink: 0; }
+.allergy-settings { padding: 16px 20px; }
+.allergy-settings summary { cursor: pointer; font-weight: 700; }
+.allergy-settings summary svg { color: var(--saffron); vertical-align: middle; margin-right: 5px; }
+.allergy-settings summary span { display: inline-block; margin-left: 8px; font-size: .82rem; color: var(--gold); }
+.allergy-settings fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(122px, 1fr)); border: 0; margin: 16px 0 10px; }
+.allergy-settings legend { font-weight: 600; }
+.allergy-settings label { display: flex; gap: 8px; align-items: center; min-height: 44px; cursor: pointer; font-size: .9rem; }
+.allergy-settings input { width: 18px; height: 18px; accent-color: var(--saffron); }
+.allergy-alert { border: 1px solid var(--terra); background: #e26a4b14; border-radius: 18px; margin: 0 0 18px; padding: 18px; overflow-wrap: anywhere; }
+.allergy-alert p { margin-top: 10px; line-height: 1.5; }
+.allergy-alert strong { display: block; color: #ffb694; }
+.allergy-alert p:last-child { color: #ebd1bb; font-size: .86rem; }

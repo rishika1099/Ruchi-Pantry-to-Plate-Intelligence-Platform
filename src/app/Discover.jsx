@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import { ScanBarcode } from 'lucide-react'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { recipeFromVideo } from '../lib/ai.js'
@@ -37,11 +39,12 @@ export default function Discover() {
 
   return (
     <div className="screen">
-      <header className="scr-head">
+      <header className="scr-head checker-entry">
         <div>
           <p className="scr-eyebrow">Video-to-Recipe Intelligence</p>
           <h1 className="scr-title">Discover</h1>
         </div>
+        <Link className="btn-soft" to="/app/checker"><ScanBarcode size={20} aria-hidden="true" /> Ingredient checker</Link>
       </header>
 
       <p className="scr-lede">

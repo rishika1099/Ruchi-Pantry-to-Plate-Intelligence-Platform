@@ -43,6 +43,7 @@ food-themed experience.
 |--------|--------------|
 | **Dashboard** | Daily calorie hero, animated macro rings, quick actions, suggested recipes |
 | **Discover** | Paste any cooking-video link (TikTok, Reels, YouTube), get a structured recipe back |
+| **Ingredient checker** | Scan a grocery barcode or enter the digits for diet estimates, allergens, traces and ingredients |
 | **Pantry** | Add what you have, then "What can I cook?" surfaces 3 to 4 ranked recipe matches |
 | **Meal Plan** | A 7 day breakfast, lunch and dinner plan built from your pantry and daily targets |
 | **Shopping** | A checklist fed by recipes and meal plans, with copy, share, `.txt` download and grocery-app search links |
@@ -57,6 +58,22 @@ local fallback so the app always works even without any key.
 
 Discover does not download or watch the video: the model sees the link text and your note about
 the dish. Grocery links open a search on the store's site; Ruchi does not place orders.
+
+### Ingredient checker
+
+Open Discover or Shopping and choose **Ingredient checker**. Guests can also go directly to
+`/app/checker`. Camera access requires HTTPS or localhost and permission. ZXing decodes UPC and
+EAN barcodes on the device. Manual entry supports GTIN-8, GTIN-12, GTIN-13 and GTIN-14.
+
+Under **My allergy alerts**, choose allergens to flag on each lookup. Preferences stay in this
+browser, with separate selections for each account and a shared guest selection. The checker
+compares reported allergens, possible traces and a limited set of English ingredient keywords.
+A match may reflect ambiguous wording and a missing match does not establish safety.
+
+The product function queries [Open Food Facts](https://world.openfoodfacts.org/) (ODbL) by
+barcode. No camera image is uploaded and no AI credentials are needed. Diet estimates follow
+the database ingredient analysis. Reported allergens and possible traces appear separately.
+Missing information is unknown. Always verify the product and current packaging before purchase.
 
 ## Tech stack
 
@@ -119,7 +136,7 @@ routes) with `BrowserRouter`:
 - `/app` → `AppShell` (persistent sidebar + animated `<Outlet />`)
   - index → `Dashboard`
   - `discover`, `pantry`, `mealplan`, `shopping`, `cookbook`, `health` → their screens
-  - everything except `discover` is wrapped in `RequireAuth` when Supabase is configured
+  - everything except `discover` and `checker` is wrapped in `RequireAuth` when Supabase is configured
 - `*` → redirect to `/`
 
 `netlify.toml` adds an SPA redirect (`/* → /index.html` 200) so client-side routes resolve

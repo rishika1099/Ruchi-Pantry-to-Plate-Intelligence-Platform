@@ -8,6 +8,7 @@ import Pantry from './Pantry.jsx'
 import Cookbook from './Cookbook.jsx'
 import Health from './Health.jsx'
 import MealPlan from './MealPlan.jsx'
+import IngredientChecker from './IngredientChecker.jsx'
 import Shopping from './Shopping.jsx'
 
 // Everything below /app lives in this lazily-loaded chunk: the store (and
@@ -19,6 +20,7 @@ export default function AppRoot() {
       <Routes>
         <Route element={<AppShell />}>
           <Route index element={<RequireAuth><Dashboard /></RequireAuth>} />
+          <Route path="checker" element={<IngredientChecker />} />
           <Route path="discover" element={<Discover />} />
           <Route path="pantry" element={<RequireAuth><Pantry /></RequireAuth>} />
           <Route path="cookbook" element={<RequireAuth><Cookbook /></RequireAuth>} />
