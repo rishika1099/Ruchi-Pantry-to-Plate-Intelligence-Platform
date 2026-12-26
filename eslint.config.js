@@ -20,7 +20,7 @@ export default defineConfig([
   },
   {
     // Node contexts: build config, serverless functions, eval + test scripts.
-    files: ['vite.config.js', 'netlify/**/*.js', 'eval/**/*.{js,mjs}', '**/*.test.{js,jsx}'],
+    files: ['vite.config.js', 'netlify/**/*.js', 'server/**/*.js', 'eval/**/*.{js,mjs}', '**/*.test.{js,jsx}'],
     languageOptions: { globals: { ...globals.node } },
   },
 ])

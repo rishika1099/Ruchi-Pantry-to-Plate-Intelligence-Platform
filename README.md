@@ -8,7 +8,7 @@ food-themed experience.
 
 ### Live app
 
-**https://ruchi-app.netlify.app**
+**https://ruchi-351650350866.us-central1.run.app**
 
 ---
 
@@ -52,7 +52,7 @@ food-themed experience.
 
 Guests can browse and generate freely. Saving (recipes, meal logs, pantry edits, health
 goals, meal plans, shopping lists) requires an account, at which point data syncs to the cloud
-across devices. AI generation is powered by a Netlify serverless function that calls Gemini on
+across devices. AI generation is powered by a Cloud Run service that calls Gemini on
 Google Cloud Vertex AI server-side (OpenAI is supported as a fallback provider), with a graceful
 local fallback so the app always works even without any key.
 
@@ -81,9 +81,9 @@ Missing information is unknown. Always verify the product and current packaging 
 - **React Router 7**: nested routes for the landing page (`/`) and app shell (`/app/*`)
 - **Framer Motion 12**: physics-based animations, scroll reveals, and the interactive background
 - **Supabase**: email/password auth plus a Postgres row per user (with row-level security)
-- **Netlify Functions**: serverless `recipe` endpoint wrapping Gemini on Vertex AI (or OpenAI)
+- **API handlers**: serverless `recipe` endpoint wrapping Gemini on Vertex AI (or OpenAI)
 - **Google Cloud Vertex AI**: `gemini-3-flash-preview`, called with a service account
-- **Netlify**: hosting, CI build, and functions
+- **Cloud Run**: Node server, static website and API handlers
 - **lucide-react**: icon set
 
 ## Architecture
@@ -114,7 +114,7 @@ Missing information is unknown. Always verify the product and current packaging 
                                │                       │
                                ▼                       ▼
               ┌────────────────────────┐   ┌───────────────────────────┐
-              │  Netlify Function       │   │  Supabase                 │
+              │  Cloud Run API          │   │  Supabase                 │
               │  /.netlify/functions/   │   │   • Auth (JWT)            │
               │  recipe                 │   │   • profiles table        │
               │   └─ Gemini (Vertex AI) │   │     (jsonb + RLS)         │
@@ -354,9 +354,7 @@ the local AI fallback, so you can develop offline. To exercise the real function
 
 ## Environment variables
 
-Copy `.env.example` to `.env.local` for local dev. Set the same keys on the Netlify site
-(**Project configuration → Environment variables**). See `.env.example` for the canonical
-list.
+Copy `.env.example` to `.env.local` for local development. A production build reads the public Supabase settings from `.env.production.local` or the shell.
 
 ### Enabling accounts and sync (Supabase)
 
@@ -368,33 +366,30 @@ VITE_SUPABASE_ANON_KEY=your-anon-public-key
 ```
 
 These are `VITE_`-prefixed, so they are baked in at build time. After adding or changing
-them on Netlify you must trigger a redeploy. Without them the app runs in guest mode.
+them, rebuild the client and deploy a fresh image. Without them the app runs in guest mode.
 
 ### Enabling live AI (Gemini on Vertex AI)
 
-Server-side only, used by the Netlify function. Never expose it client-side; scope it to
-**Functions** in the Netlify dashboard.
+Cloud Run uses the attached runtime service account with `aiplatform.endpoints.predict`.
+Set `VERTEX_PROJECT_ID` on the service. The server fetches short-lived credentials from the
+metadata server. Local and legacy deployments support `GOOGLE_SERVICE_ACCOUNT_JSON` or
+`OPENAI_API_KEY`. Keep all credentials out of the client bundle.
 
+### Instacart
+
+Select Instacart in Shopping. When a production key is configured, the user can send the
+unchecked item names to Instacart to create a one-day shareable shopping list. They choose
+a store, review product matches and add items on Instacart. Ruchi does not place orders.
+Without a key, the panel provides copy and store search options.
+
+Store the [production key](https://docs.instacart.com/developer_platform_api/get_started/api-keys/)
+in Google Secret Manager. Grant the runtime identity secret accessor on that secret only.
+Run the following with the appropriate project, secret and numeric version.
+
+```sh
+gcloud run services update ruchi --project="$PROJECT" --region=us-central1 \
+  --update-secrets="INSTACART_API_KEY=$SECRET:$VERSION"
 ```
-GOOGLE_SERVICE_ACCOUNT_JSON={"type":"service_account","project_id":"...",...}
-```
-
-The value is a Google Cloud service account key (raw JSON or base64). Set it up once:
-
-1. Create a Google Cloud project, link a billing account, and enable the Vertex AI API.
-2. Create a service account with only the **Vertex AI User** role (`roles/aiplatform.user`).
-3. Create a JSON key for it, store it outside the repo, and load it into Netlify:
-   ```bash
-   netlify env:set GOOGLE_SERVICE_ACCOUNT_JSON "$(cat path/to/key.json)" --context production --scope functions
-   ```
-4. Add a budget alert on the project: the endpoint is public, so anyone can trigger model calls.
-
-Optional overrides: `GEMINI_MODEL` (default `gemini-3-flash-preview`), `GEMINI_THINKING`
-(default `MINIMAL`), `VERTEX_LOCATION` (default `global`).
-
-**Fallback provider:** if `GOOGLE_SERVICE_ACCOUNT_JSON` is not set, the function uses
-`OPENAI_API_KEY` (gpt-4o-mini) when present. With neither, Discover, Pantry and Meal Plan use the
-built-in demo generator.
 
 ## Database setup
 
@@ -402,28 +397,37 @@ built-in demo generator.
 2. In the SQL Editor, run `supabase/schema.sql` to create the `profiles` table with
    row-level security.
 3. Copy your project URL and anon key from **Project Settings → API** into the env vars
-   above (locally and on Netlify), then redeploy.
+   above before building the site.
 
 Row-level security guarantees users can only read and write their own row, which is why the
 anon key is safe to ship to the browser.
 
 ## Deployment
 
-Hosted on Netlify. `netlify.toml` configures:
+Production runs on Cloud Run in us-central1. Set `PROJECT` to the existing Google Cloud
+project. The following updates the existing service, retaining its identity and secrets.
+Before building, set both public Supabase variables. Confirm the Supabase Auth site URL
+points to the Cloud Run domain. Browser-only settings must be selected again on a new domain.
 
-- build command `npm run build`, publish dir `dist`, functions dir `netlify/functions`
-- `NODE_VERSION = 20`
-- SPA redirect so client routes resolve on refresh
+```sh
+set -e
+npm ci
+npm test
+npm run lint
+npm run build
+IMAGE="us-central1-docker.pkg.dev/$PROJECT/ruchi/web:$(git rev-parse --short HEAD)"
+gcloud builds submit . --project="$PROJECT" --region=us-central1 --tag="$IMAGE"
+gcloud run services update ruchi --project="$PROJECT" --region=us-central1 --image="$IMAGE"
+```
 
-A production build is a static `dist/` plus the serverless `recipe` function. Set the
-environment variables described above on the site, then deploy. `VITE_` changes require a
-fresh build to take effect.
+`.gcloudignore` limits uploads to the build output and runtime files. The Node server
+also serves the existing `/.netlify/functions/` paths on Cloud Run. The legacy Netlify
+site is separate. A Git push alone does not deploy Cloud Run.
 
 ## Security model
 
-- Model credentials (the Google service account key, or an OpenAI key) live only in the Netlify
-  function environment and are never sent to the browser; the client only ever talks to
-  `/.netlify/functions/recipe`. The service account can only call Vertex AI models.
+- The Cloud Run service uses its runtime identity. The Instacart key stays server-side.
+- API requests are limited per instance. A budget alert does not stop spending.
 - The function endpoint is public, so it clips inputs, caps output tokens per request, and the
   Google Cloud project carries a monthly budget alert.
 - Supabase access uses the public anon key plus row-level security, so a user can only ever

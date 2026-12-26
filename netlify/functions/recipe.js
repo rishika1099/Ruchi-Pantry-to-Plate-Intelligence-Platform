@@ -94,6 +94,7 @@ ${NO_DASHES}`
 // ---- providers -----------------------------------------------------------
 
 function googleCreds() {
+  if (process.env.VERTEX_PROJECT_ID) return { project_id: process.env.VERTEX_PROJECT_ID, attached: true }
   const raw = (process.env.GOOGLE_SERVICE_ACCOUNT_JSON || '').trim()
   if (!raw) return null
   const text = raw.startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8')
@@ -103,7 +104,7 @@ function googleCreds() {
 }
 
 function provider() {
-  if (process.env.GOOGLE_SERVICE_ACCOUNT_JSON) return 'vertex'
+  if (process.env.VERTEX_PROJECT_ID || process.env.GOOGLE_SERVICE_ACCOUNT_JSON) return 'vertex'
   if (process.env.OPENAI_API_KEY) return 'openai'
   throw new Error('no-key')
 }
@@ -116,6 +117,16 @@ let cachedToken = null // { token, exp, email }
 async function googleAccessToken(creds) {
   const now = Math.floor(Date.now() / 1000)
   if (cachedToken && cachedToken.email === creds.client_email && cachedToken.exp - 60 > now) {
+    return cachedToken.token
+  }
+  if (creds.attached) {
+    const res = await fetch('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token', {
+      headers: { 'Metadata-Flavor': 'Google' }, signal: AbortSignal.timeout(4000),
+    })
+    if (!res.ok) throw new Error('runtime identity unavailable')
+    const data = await res.json()
+    if (!data.access_token) throw new Error('runtime token unavailable')
+    cachedToken = { token: data.access_token, exp: now + data.expires_in }
     return cachedToken.token
   }
   const tokenUri = creds.token_uri || 'https://oauth2.googleapis.com/token'
