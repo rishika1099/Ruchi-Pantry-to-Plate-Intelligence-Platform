@@ -410,3 +410,6 @@
 .allergy-alert p { margin-top: 10px; line-height: 1.5; }
 .allergy-alert strong { display: block; color: #ffb694; }
 .allergy-alert p:last-child { color: #ebd1bb; font-size: .86rem; }
+.instacart-list h2 { display: flex; align-items: center; gap: 9px; font-size: 1.08rem; }
+.instacart-list p { font-size: .9rem; margin: 8px 0 14px; color: #d6cab8; }
+.instacart-list .btn-fill { width: auto; }

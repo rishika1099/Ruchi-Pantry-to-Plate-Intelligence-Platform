@@ -1,3 +1,4 @@
+import InstacartList from './InstacartList.jsx'
 import { Link } from 'react-router-dom'
 import { ScanBarcode } from 'lucide-react'
 import { useState } from 'react'
@@ -18,6 +19,7 @@ export default function Shopping() {
   const [flash, setFlash] = useState('')
   const items = state.shopping || []
   const open = items.filter(i => !i.checked)
+  const names = open.map(item => item.name)
   const done = items.filter(i => i.checked)
   const store = STORES.find(s => s.id === storeId) || STORES[0]
 
@@ -108,6 +110,8 @@ export default function Shopping() {
             ))}
           </div>
 
+          {store.id === 'instacart' && names.length > 0 &&
+            <InstacartList key={JSON.stringify(names)} names={names} />}
           <ul className="shop-list">
             <AnimatePresence initial={false}>
               {[...open, ...done].map(i => (
