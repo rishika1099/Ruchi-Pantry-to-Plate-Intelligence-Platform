@@ -90,6 +90,11 @@ Missing information is unknown. Always verify the product and current packaging 
 
 ### High-level overview
 
+![Ruchi architecture: The React app calls a recipe service on Cloud Run with a video link, pantry items or a week to plan. Gemini 3 Flash returns recipes as JSON, with GPT-4o mini as the second option. If a pantry request returns fewer than three recipes, the service asks once more. If the model fails, the app builds simple recipes itself. Supabase handles sign-in and sync, and barcodes are looked up in Open Food Facts.](docs/architecture.svg)
+
+<details>
+<summary>Pages and services in detail</summary>
+
 ```
                         ┌──────────────────────────────────────────┐
                         │                Browser (SPA)              │
@@ -121,6 +126,8 @@ Missing information is unknown. Always verify the product and current packaging 
               │      or gpt-4o-mini     │   │                           │
               └────────────────────────┘   └───────────────────────────┘
 ```
+
+</details>
 
 The client is the centre of gravity. Both backends are optional: if Supabase keys are
 absent the app runs in guest mode (localStorage only), and if no model credentials are set the

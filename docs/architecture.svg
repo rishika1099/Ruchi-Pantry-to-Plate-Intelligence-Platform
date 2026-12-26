@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 396" width="960" height="396" role="img" aria-labelledby="ruchi-pantry-to-plate-intelligence-platform-title ruchi-pantry-to-plate-intelligence-platform-desc">
+<title id="ruchi-pantry-to-plate-intelligence-platform-title">Ruchi architecture</title>
+<desc id="ruchi-pantry-to-plate-intelligence-platform-desc">The React app calls a recipe service on Cloud Run with a video link, pantry items or a week to plan. Gemini 3 Flash returns recipes as JSON, with GPT-4o mini as the second option. If a pantry request returns fewer than three recipes, the service asks once more. If the model fails, the app builds simple recipes itself. Supabase handles sign-in and sync, and barcodes are looked up in Open Food Facts.</desc>
+<defs>
+<marker id="ruchi-pantry-to-plate-intelligence-platform-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#6f6a62"/></marker>
+<marker id="ruchi-pantry-to-plate-intelligence-platform-link" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#3f6c8c"/></marker>
+<marker id="ruchi-pantry-to-plate-intelligence-platform-accent" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b5543a"/></marker>
+</defs>
+<rect width="960" height="396" rx="10" fill="#f4f0e8"/>
+<path d="M168,204 L192,204 L192,116 L216,116" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#ruchi-pantry-to-plate-intelligence-platform-arrow)"/>
+<path d="M168,204 L216,204" fill="none" stroke="#3f6c8c" stroke-width="1.2" marker-end="url(#ruchi-pantry-to-plate-intelligence-platform-link)"/>
+<path d="M168,204 L192,204 L192,292 L216,292" fill="none" stroke="#3f6c8c" stroke-width="1.2" marker-end="url(#ruchi-pantry-to-plate-intelligence-platform-link)"/>
+<path d="M360,116 L408,116" fill="none" stroke="#3f6c8c" stroke-width="1.2" marker-end="url(#ruchi-pantry-to-plate-intelligence-platform-link)"/>
+<path d="M552,116 L600,116" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#ruchi-pantry-to-plate-intelligence-platform-arrow)"/>
+<path d="M744,116 L792,116" fill="none" stroke="#6f6a62" stroke-width="1.2" marker-end="url(#ruchi-pantry-to-plate-intelligence-platform-arrow)"/>
+<path d="M672,84 L672,52 L480,52 L480,84" fill="none" stroke="#b5543a" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ruchi-pantry-to-plate-intelligence-platform-accent)"/>
+<path d="M360,132 L380,132 L380,204 L600,204" fill="none" stroke="#6f6a62" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ruchi-pantry-to-plate-intelligence-platform-arrow)"/>
+<path d="M744,204 L864,204 L864,148" fill="none" stroke="#6f6a62" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#ruchi-pantry-to-plate-intelligence-platform-arrow)"/>
+<rect x="510" y="46" width="133" height="12" rx="2" fill="#f4f0e8"/>
+<text x="576" y="55" fill="#b5543a" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.06em" text-anchor="middle">UNDER 3 · ASK ONCE MORE</text>
+<rect x="427" y="198" width="106" height="12" rx="2" fill="#f4f0e8"/>
+<text x="480" y="207" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.06em" text-anchor="middle">IF THE MODEL FAILS</text>
+<rect x="24" y="172" width="144" height="64" rx="6" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<rect x="36" y="182" width="45" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="40" y="191" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">BROWSER</text>
+<text x="36" y="210" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Ruchi app</text>
+<text x="36" y="224" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">React · works offline</text>
+<rect x="216" y="84" width="144" height="64" rx="6" fill="#f6e7e0" stroke="#b5543a" stroke-width="1"/>
+<rect x="228" y="94" width="56" height="12" rx="2" fill="none" stroke="#b5543a" stroke-width="0.8"/>
+<text x="232" y="103" fill="#b5543a" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">CLOUD RUN</text>
+<text x="228" y="122" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Recipe service</text>
+<text x="228" y="136" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">video · pantry · week</text>
+<rect x="216" y="172" width="144" height="64" rx="6" fill="#fffdf9" stroke="#3f6c8c" stroke-width="1"/>
+<rect x="228" y="182" width="51" height="12" rx="2" fill="none" stroke="#3f6c8c" stroke-width="0.8"/>
+<text x="232" y="191" fill="#3f6c8c" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">SUPABASE</text>
+<text x="228" y="210" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Sign-in + sync</text>
+<text x="228" y="224" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">one row per user</text>
+<rect x="216" y="260" width="144" height="64" rx="6" fill="#fffdf9" stroke="#3f6c8c" stroke-width="1"/>
+<rect x="228" y="270" width="88" height="12" rx="2" fill="none" stroke="#3f6c8c" stroke-width="0.8"/>
+<text x="232" y="279" fill="#3f6c8c" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">OPEN FOOD FACTS</text>
+<text x="228" y="298" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Barcode lookup</text>
+<text x="228" y="312" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">product data</text>
+<rect x="408" y="84" width="144" height="64" rx="6" fill="#fffdf9" stroke="#3f6c8c" stroke-width="1"/>
+<rect x="420" y="94" width="56" height="12" rx="2" fill="none" stroke="#3f6c8c" stroke-width="0.8"/>
+<text x="424" y="103" fill="#3f6c8c" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">VERTEX AI</text>
+<text x="420" y="122" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Gemini 3 Flash</text>
+<text x="420" y="136" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">or GPT-4o mini</text>
+<rect x="600" y="84" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="612" y="94" width="35" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="616" y="103" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">CHECK</text>
+<text x="612" y="122" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Clean the JSON</text>
+<text x="612" y="136" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">count the recipes</text>
+<rect x="600" y="172" width="144" height="64" rx="6" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<rect x="612" y="182" width="82" height="12" rx="2" fill="none" stroke="#1e1c19" stroke-width="0.8"/>
+<text x="616" y="191" fill="#1e1c19" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">IN THE BROWSER</text>
+<text x="612" y="210" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Built-in recipes</text>
+<text x="612" y="224" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">no model needed</text>
+<rect x="792" y="84" width="144" height="64" rx="6" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<rect x="804" y="94" width="45" height="12" rx="2" fill="none" stroke="#6f6a62" stroke-width="0.8"/>
+<text x="808" y="103" fill="#6f6a62" font-size="7" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.14em">KITCHEN</text>
+<text x="804" y="122" fill="#1e1c19" font-size="12" font-weight="600" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Recipes + plan</text>
+<text x="804" y="136" fill="#6f6a62" font-size="9" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace">macros · shopping</text>
+<line x1="24" y1="356" x2="936" y2="356" stroke="rgba(30,28,25,0.12)" stroke-width="0.8"/>
+<rect x="24" y="372" width="16" height="10" rx="2" fill="#f6e7e0" stroke="#b5543a" stroke-width="1"/>
+<text x="48" y="380" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">FOCAL: THE RECIPE SERVICE</text>
+<rect x="212" y="372" width="16" height="10" rx="2" fill="#fffdf9" stroke="#1e1c19" stroke-width="1"/>
+<text x="236" y="380" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">STEP</text>
+<rect x="282" y="372" width="16" height="10" rx="2" fill="#fffdf9" stroke="#6f6a62" stroke-width="1"/>
+<text x="306" y="380" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">INPUT / OUTPUT</text>
+<rect x="408" y="372" width="16" height="10" rx="2" fill="#fffdf9" stroke="#3f6c8c" stroke-width="1"/>
+<text x="432" y="380" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">OUTSIDE SERVICE</text>
+<line x1="540" y1="377" x2="556" y2="377" stroke="#b5543a" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="564" y="380" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">LOOP BACK</text>
+<line x1="638" y1="377" x2="654" y2="377" stroke="#6f6a62" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="662" y="380" fill="#6f6a62" font-size="8" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" letter-spacing="0.08em">SIDE PATH</text>
+</svg>
